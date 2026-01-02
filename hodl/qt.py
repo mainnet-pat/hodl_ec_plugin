@@ -9,7 +9,6 @@ from electroncash_gui.qt.util import destroyed_print_error
 from electroncash.util import finalization_print_error
 
 
-
 class Timer(QObject):
     update_sig = pyqtSignal()
 
@@ -30,6 +29,7 @@ class Timer(QObject):
 
         self.widget.rescan_contracts()
 
+
 class Plugin(BasePlugin):
     electrumcash_qt_gui = None
     # There's no real user-friendly way to enforce this.  So for now, we just calculate it, and ignore it.
@@ -37,14 +37,14 @@ class Plugin(BasePlugin):
 
     def __init__(self, parent, config, name):
         BasePlugin.__init__(self, parent, config, name)
-        self.network=None
+        self.network = None
         self.wallet_windows = {}
         self.hodl_tabs = {}
-        self.hodl_tab= {}
+        self.hodl_tab = {}
         self.timers = {}
 
     def fullname(self):
-        return 'HODL'
+        return "HODL"
 
     def diagnostic_name(self):
         return "HODL"
@@ -99,7 +99,6 @@ class Plugin(BasePlugin):
 
     @hook
     def close_wallet(self, wallet):
-
         wallet_name = wallet.basename()
         window = self.wallet_windows[wallet_name]
         del self.wallet_windows[wallet_name]
@@ -108,15 +107,17 @@ class Plugin(BasePlugin):
     @staticmethod
     def _get_icon() -> QtGui.QIcon:
         import os
+
         path = os.path.dirname(os.path.abspath(__file__))
         if ".zip" in path:
             import zipfile
+
             zip_path = os.path.split(path)[0]
             zip_dir = os.path.split(zip_path)[0]
-            unzip_path = os.path.join(zip_dir, 'hodl')
-            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+            unzip_path = os.path.join(zip_dir, "hodl")
+            with zipfile.ZipFile(zip_path, "r") as zip_ref:
                 zip_ref.extract("icons.rcc", unzip_path)
-            rcpath = os.path.join(unzip_path,"icons.rcc")
+            rcpath = os.path.join(unzip_path, "icons.rcc")
         else:
             rcpath = os.path.join(path, "..", "icons.rcc")
         QtCore.QResource.registerResource(rcpath)
@@ -125,20 +126,21 @@ class Plugin(BasePlugin):
 
     def add_ui_for_wallet(self, wallet_name, window):
         from .ui import Manage
+
         widget = Manage(window, self, wallet_name, password=None, manager=None)
         tab = window.create_list_tab(widget)
         self.hodl_tabs[wallet_name] = tab
         self.hodl_tab[wallet_name] = widget
-        window.tabs.addTab(tab, self._get_icon(), _('HODL'))
+        window.tabs.addTab(tab, self._get_icon(), _("HODL"))
         self.timers[wallet_name] = Timer(None, window, widget)
 
     def remove_ui_for_wallet(self, wallet_name, window):
         wallet_tab = self.hodl_tabs.get(wallet_name, None)
         widget = self.hodl_tab.get(wallet_name)
         if wallet_tab is not None:
-            if widget and callable(getattr(widget, 'kill_join', None)):
+            if widget and callable(getattr(widget, "kill_join", None)):
                 widget.kill_join()  # kill thread, wait for up to 2.5 seconds for it to exit
-            if widget and callable(getattr(widget, 'clean_up', None)):
+            if widget and callable(getattr(widget, "clean_up", None)):
                 widget.clean_up()  # clean up wallet and stop its threads
             del self.hodl_tab[wallet_name]
             del self.hodl_tabs[wallet_name]
@@ -150,7 +152,6 @@ class Plugin(BasePlugin):
         self.timers[wallet_name].timer.stop()
         del self.timers[wallet_name]
 
-
     def refresh_ui_for_wallet(self, wallet_name):
         wallet_tab = self.hodl_tabs.get(wallet_name)
         if wallet_tab:
@@ -160,9 +161,10 @@ class Plugin(BasePlugin):
             wallet_tab.update()
 
     def switch_to(self, mode, wallet_name, password, manager):
-        window=self.wallet_windows[wallet_name]
+        window = self.wallet_windows[wallet_name]
         try:
-            l = mode(window, self, wallet_name, password=password, manager=manager)
+            l = mode(window, self, wallet_name,
+                     password=password, manager=manager)
             tab = window.create_list_tab(l)
             destroyed_print_error(tab)  # track object lifecycle
             finalization_print_error(tab)  # track object lifecycle
@@ -176,7 +178,7 @@ class Plugin(BasePlugin):
                 window.tabs.removeTab(i)
                 old_tab.searchable_list.deleteLater()
                 old_tab.deleteLater()
-            window.tabs.insertTab(i,tab, self._get_icon(), _('HODL'))
+            window.tabs.insertTab(i, tab, self._get_icon(), _("HODL"))
             window.tabs.setCurrentIndex(i)
         except Exception as e:
             self.print_error(repr(e))

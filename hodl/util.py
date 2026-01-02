@@ -1,8 +1,9 @@
-from electroncash.address import  OpCodes
+from electroncash.address import OpCodes
 import time
 
 
-EXPIRY =time.strptime("1 08 2020", "%d %m %Y")
+EXPIRY = time.strptime("1 08 2020", "%d %m %Y")
+
 
 def make_opreturn(data):
     """Turn data bytes into a single-push opreturn script"""
@@ -15,6 +16,5 @@ def make_opreturn(data):
 
 
 def is_expired():
-    now=time.localtime(time.time())
-    return EXPIRY<now
-
+    now = time.localtime(time.time())
+    return EXPIRY < now

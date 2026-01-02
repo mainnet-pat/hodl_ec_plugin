@@ -1,5 +1,3 @@
-
-
 class Contract:
     def __init__(self, addresses, initial_tx=None, v=0):
         self.version = v
@@ -9,6 +7,8 @@ class Contract:
     @staticmethod
     def participants(version):
         pass
+
     @staticmethod
     def roles(version):
         pass
+
