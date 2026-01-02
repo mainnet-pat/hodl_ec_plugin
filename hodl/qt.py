@@ -1,8 +1,7 @@
 from PyQt5 import QtGui
 from PyQt5 import QtCore
-from PyQt5.QtCore import *
+from PyQt5.QtCore import QTimer, QObject, pyqtSignal
 
-import electroncash.version
 from electroncash.i18n import _
 from electroncash.plugins import BasePlugin, hook
 from electroncash_gui.qt.util import destroyed_print_error
@@ -32,7 +31,8 @@ class Timer(QObject):
 
 class Plugin(BasePlugin):
     electrumcash_qt_gui = None
-    # There's no real user-friendly way to enforce this.  So for now, we just calculate it, and ignore it.
+    # There's no real user-friendly way to enforce this.
+    # So for now, we just calculate it, and ignore it.
     is_version_compatible = True
 
     def __init__(self, parent, config, name):
@@ -54,7 +54,8 @@ class Plugin(BasePlugin):
 
     def on_close(self):
         """
-        BasePlugin callback called when the wallet is disabled among other things.
+        BasePlugin callback called when the wallet
+        is disabled among other things.
         """
         for window in list(self.wallet_windows.values()):
             self.close_wallet(window.wallet)
@@ -88,7 +89,7 @@ class Plugin(BasePlugin):
             self.load_wallet(window.wallet, window)
 
     @hook
-    def load_wallet(self, wallet, window):
+    def load_wallet(self, _wallet, window):
         """
         Hook called when a wallet is loaded and a window opened for it.
         """
@@ -139,7 +140,8 @@ class Plugin(BasePlugin):
         widget = self.hodl_tab.get(wallet_name)
         if wallet_tab is not None:
             if widget and callable(getattr(widget, "kill_join", None)):
-                widget.kill_join()  # kill thread, wait for up to 2.5 seconds for it to exit
+                widget.kill_join()
+                # ^ kill thread, wait for up to 2.5 seconds for it to exit
             if widget and callable(getattr(widget, "clean_up", None)):
                 widget.clean_up()  # clean up wallet and stop its threads
             del self.hodl_tab[wallet_name]
@@ -163,9 +165,12 @@ class Plugin(BasePlugin):
     def switch_to(self, mode, wallet_name, password, manager):
         window = self.wallet_windows[wallet_name]
         try:
-            l = mode(window, self, wallet_name,
-                     password=password, manager=manager)
-            tab = window.create_list_tab(l)
+            # TODO choose a more meaningful name
+            # for the variable
+            some_list = mode(
+                window, self, wallet_name, password=password, manager=manager
+            )
+            tab = window.create_list_tab(some_list)
             destroyed_print_error(tab)  # track object lifecycle
             finalization_print_error(tab)  # track object lifecycle
 
@@ -173,7 +178,7 @@ class Plugin(BasePlugin):
             i = window.tabs.indexOf(old_tab)
 
             self.hodl_tabs[wallet_name] = tab
-            self.hodl_tab[wallet_name] = l
+            self.hodl_tab[wallet_name] = some_list
             if old_tab:
                 window.tabs.removeTab(i)
                 old_tab.searchable_list.deleteLater()
